@@ -85,7 +85,15 @@
     </form>
   {% else %}
     <a href="{% url 'game-begin' %}" class="btn btn-warning btn-lg">Play Again</a>
+
   {% endif %}
+
+  {% if player.mode == "challenge" %}
+    <br>
+    <a href="{% url 'game-leaderboard' %}" class="btn btn-warning btn-lg">See Leaderboard</a>
+  {% endif %}
+
+
 </div>
 
 {% endblock content %}

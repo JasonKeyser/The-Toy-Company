@@ -100,7 +100,10 @@ def get_active_player(user):
             .order_by("-id")
             .first())
 
-
+def get_current_game(user):
+    """This player's most recent game (in progress or just finished), or None.
+    Never use Game.objects.last(): that is the newest game on the whole site, i.e. someone else's."""
+    return Game.objects.filter(player__user=user).order_by("-id").first()
 
 def _start_new_playthrough(user, difficulty_obj, company_name, mode, challenge_run=None):
     player = Player.objects.create(
@@ -602,13 +605,14 @@ def game(request):
 
 @login_required
 def turn_summary(request):
-    game = Game.objects.last()
+    game = get_current_game(request.user)
+    if not game:
+        return redirect("game-begin")
     player = game.player
     turn = Turn.objects.filter(player=player).order_by("-turn_number").first()
-    production_outcomes = ToyProductionOutcome.objects.filter(turn=turn)
-
     if not turn:
-        return redirect("game")
+        return redirect("game-production")
+    production_outcomes = ToyProductionOutcome.objects.filter(turn=turn)
 
     # if the player won or lost - bring them to a new screen
     if player.status == "still_playing":
@@ -735,7 +739,10 @@ def financial_history(request, player):
 
 @login_required
 def financial_summary_card(request):
-    game = Game.objects.last()
+    game = get_current_game(request.user)
+    if not game:
+        return redirect("game-begin")
+
     player = game.player
     turns = Turn.objects.filter(player=player)
 
@@ -745,7 +752,10 @@ def financial_summary_card(request):
 
 @login_required
 def demand_distribution_view(request):
-    game = Game.objects.last()
+    game = get_current_game(request.user)
+    if not game:
+        return redirect("game-begin")
+
     toy_basket = Toy_Basket.objects.filter(game=game).first()
     toys = toy_basket.toys.all()
     toy_distributions = []
@@ -794,7 +804,10 @@ def insurance_distribution_view(request):
 
 @login_required
 def interest_rate_distribution_view(request):
-    game = Game.objects.last()
+    game = get_current_game(request.user)
+    if not game:
+        return redirect("game-begin")
+
     player = game.player
     rate_profiles = InterestRateProfile.objects.filter(difficulty=player.difficulty)
 
@@ -812,7 +825,10 @@ def interest_rate_distribution_view(request):
 
 @login_required
 def rnd_new_product_success_distribution_view(request):
-    game = Game.objects.last()
+    game = get_current_game(request.user)
+    if not game:
+        return redirect("game-begin")
+
     player = game.player
     m = player.difficulty.new_product_success_cost_coefficient
     b = player.difficulty.new_product_success_b

@@ -210,7 +210,7 @@
   "pk": 1,
   "fields": {
     "name": "Fire",
-    "premium_cost": "15.00",
+    "premium_cost": "18.00",
     "disaster_cost": "200.00",
     "demand_distribution_json": [
       0,
@@ -241,8 +241,8 @@
   "pk": 2,
   "fields": {
     "name": "Flood",
-    "premium_cost": "15.00",
-    "disaster_cost": "75.00",
+    "premium_cost": "17.00",
+    "disaster_cost": "85.00",
     "demand_distribution_json": [
       0,
       0,
@@ -260,10 +260,10 @@
       0,
       0,
       0,
-      75,
-      75,
-      75,
-      75
+      85,
+      85,
+      85,
+      85,
     ]
   }
 },

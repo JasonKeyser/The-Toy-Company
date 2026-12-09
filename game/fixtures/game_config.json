@@ -171,6 +171,44 @@
   "model": "game.interestrateprofile",
   "pk": 1,
   "fields": {
+    "difficulty": 2,
+    "name": "Standard Rate",
+    "rate_distribution_json": [
+      [
+        0.03,
+        5
+      ],
+      [
+        0.05,
+        5
+      ],
+      [
+        0.07,
+        25
+      ],
+      [
+        0.1,
+        25
+      ],
+      [
+        0.12,
+        25
+      ],
+      [
+        0.13,
+        10
+      ],
+      [
+        0.14,
+        5
+      ]
+    ]
+  }
+},
+  {
+  "model": "game.interestrateprofile",
+  "pk": 2,
+  "fields": {
     "difficulty": 3,
     "name": "Standard Rate Profile",
     "rate_distribution_json": [

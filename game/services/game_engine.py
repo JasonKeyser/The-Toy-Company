@@ -144,7 +144,7 @@ class GameEngine:
             turn.new_product_roll = roll
             turn.new_product_threshold = threshold
 
-            if threshold > roll:
+            if threshold >= roll:
                 turn.new_product_produced = True
                 default_locked_toys = toy_basket.toys.filter(default_toy=False).all()
                 # if roll succeeds - roll to see what kind of toy is unlocked

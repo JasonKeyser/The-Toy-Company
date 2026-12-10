@@ -476,7 +476,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const displayVal = 101 - finalVal;
     // Mirror of the same inversion, applied to the threshold instead of the roll,
     // to get the lowest displayed number that still counts as a win.
-    const needDisplay = Math.max(1, Math.min(100, 100 - threshold));
+    const needDisplay = Math.max(1, Math.min(100, 101 - threshold));
     const isSuccess   = rndWrap.dataset.success === '1';
     const face        = rndWrap.querySelector('.d20-face');
     const numSpan     = face.querySelector('.d20-num');

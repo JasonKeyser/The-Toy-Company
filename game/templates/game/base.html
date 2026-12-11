@@ -46,6 +46,10 @@
                         <a class="nav-item nav-link" href="{% url 'blog-home' %}">Blog</a>
                         <a class="nav-item nav-link" href="{% url 'blog-about' %}">About</a>
                         <a class="nav-item nav-link" href="{% url 'game-begin' %}">New Game</a>
+<!--                        if user has a game going, show a current game link which takes you to game-production-->
+                        {% if user.is_playing_current_game %}
+                            <a class="nav-item nav-link" href="{% url 'game-production' %}">Continue Game</a>
+                        {% endif %}
                         <a class="nav-item nav-link" href="{% url 'game-leaderboard' %}">Leaderboard</a>
                     </div>
                     <!-- Navbar Right Side -->

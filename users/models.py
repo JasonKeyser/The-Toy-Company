@@ -1,5 +1,4 @@
 from django.db import models
-from game.models import Player
 from django.contrib.auth.models import User
 from PIL import Image
 
@@ -23,7 +22,8 @@ class Profile(models.Model):
             img.save(self.profile_picture.path)
     @property
     def is_playing_current_game(self):
-        player = Player.objects.filter(user=self, status="still_playing").order_by("-id").first()
+        from game.models import Player
+        player = Player.objects.filter(user=self.user, status="still_playing").order_by("-id").first()
         if player is None:
             return False
         return True

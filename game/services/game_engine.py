@@ -6,35 +6,12 @@ from .distributions import pick_from_distribution, pick_from_disaster_distributi
 from game.models import Turn, ToyProductionOutcome, Player, InsuranceEventOutcome
 from game.icons import get_toy_icon, get_toy_color
 
-def mark_player_won(player):
-    player.status = "won"
-    player.save()
-    _apply_challenge_run_outcome(player)
-
 
 def mark_player_lost(player, reason):
-    player.status = "lost"
+    player.status = "over"
+    player.game_outcome = "lost"
     player.lost_reason = reason
     player.save()
-    _apply_challenge_run_outcome(player)
-
-
-def _apply_challenge_run_outcome(player):
-    run = player.challenge_run
-    if not run or run.status != "in_progress":
-        return
-
-    if player.status == "won":
-        run.status = "won"
-    elif player.status == "lost":
-        if player.lost_reason == "ran out of time":
-            run.status = "lost_timeout"
-        else:
-            run.lives_remaining = max(0, run.lives_remaining - 1)
-            if run.lives_remaining <= 0:
-                run.status = "lost_lives"
-    run.save()
-
 
 def check_challenge_timeout(player):
     """Call at the top of any game-loop view. Returns True if this just ended the player's run."""
@@ -48,15 +25,33 @@ def check_challenge_timeout(player):
 
 
 def check_player_status(player):
-    if player.total_equity >= player.difficulty.winning_networth:
-        mark_player_won(player)
+    if player.turn_number > player.difficulty.max_turns:
+        player.status = "over"
+
+        if player.total_equity >= player.difficulty.winning_networth:
+            player.game_outcome = "won"
+            player.turn_won_number = player.turn_numbe
+
+        if player.game_outcome != "won":
+            mark_player_lost(player, "lost on turns")
+    elif player.total_equity >= player.difficulty.winning_networth:
+        player.game_outcome = "won"
+        player.turn_won_number = player.turn_number
+        if player.chose_to_continue == False:
+            player.status = "over"
     elif player.cash <= 0:
         mark_player_lost(player, "went bankrupt")
     elif player.turn_number > player.difficulty.max_turns:
-        mark_player_lost(player, "lost on turns")
+        player.status = "over"
+        if player.game_outcome != "won":
+            mark_player_lost(player, "lost on turns")
     else:
         player.status = "still_playing"
-        player.save()
+
+    player.save()
+
+
+
 
 
 def get_total_boost(player, current_turn):

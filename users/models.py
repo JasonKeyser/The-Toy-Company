@@ -23,7 +23,11 @@ class Profile(models.Model):
     @property
     def is_playing_current_game(self):
         from game.models import Player
-        player = Player.objects.filter(user=self.user, status="still_playing").order_by("-id").first()
+        from datetime import datetime, timezone, timedelta
+        now = datetime.now(timezone.utc)
+        last_24_hours = now - timedelta(hours=24)
+        player = Player.objects.filter(user=self.user, status="still_playing", turn_number__gte=2, created_date__gte=last_24_hours).order_by("-id").first()
+
         if player is None:
             return False
         return True

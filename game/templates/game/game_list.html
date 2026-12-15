@@ -125,12 +125,10 @@
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start">
           <h5 class="card-title mb-1">{{ player.company_name }}</h5>
-          {% if player.status == "won" %}
+          {% if player.game_outcome == "won" or player.status == "won" %}
             <span class="badge badge-success">{% icon 'celebration' %} Won</span>
-          {% elif player.status == "lost" %}
+          {% elif player.game_outcome == "lost" or player.status == "lost" %}
             <span class="badge badge-danger">Lost</span>
-          {% else %}
-            <span class="badge badge-warning">In Progress</span>
           {% endif %}
         </div>
         <div class="text-muted small mb-2">

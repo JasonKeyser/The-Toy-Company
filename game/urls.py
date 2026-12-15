@@ -30,4 +30,5 @@ urlpatterns = [
     path('gross_profit_analysis/<str:player>/', views.gross_profit_analysis, name='gross-profit-analysis'),
     path('game/history/', views.game_history, name='game-history'),
     path('game/leaderboard/', views.game_leaderboard, name='game-leaderboard'),
+    path('game/game_over/', views.game_over, name='game-over'),
 ]

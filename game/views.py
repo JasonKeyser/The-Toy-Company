@@ -95,7 +95,8 @@ def about(request):
     return render(request, 'game/about.html', context)
 
 def get_active_player(user):
-    return (Player.objects
+
+        return (Player.objects
             .filter(user=user, status="still_playing")
             .order_by("-id")
             .first())
@@ -204,6 +205,8 @@ def game(request):
     if player is None:
         return redirect("game-begin")
     game = Game.objects.filter(player=player).first()
+
+
 
     if check_challenge_timeout(player):
         return render(request, "game/game_over.html", {"player": player, "run": player.challenge_run})
@@ -625,6 +628,21 @@ def turn_summary(request):
 
     else:
         return render(request, "game/game_over.html", {"player": player, "run": player.challenge_run})
+
+
+def game_over(request):
+    user = request.user
+    game = get_current_game(request.user)
+    player = game.player
+
+    if request.method == "POST":
+        player.chose_to_continue = True
+        player.status = "still_playing"
+        player.save()
+        return redirect("game-production")
+
+    return (render(request, "game/game_over.html", {"player": player, "run": player.challenge_run} ) )
+
 
 @login_required
 def game_history(request):

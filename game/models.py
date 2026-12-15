@@ -117,7 +117,7 @@ class ChallengeRun(models.Model):
     lives_total = models.IntegerField(default=1)
     lives_remaining = models.IntegerField(default=1)
 
-    time_limit_seconds = models.IntegerField(default=60 * 60)
+    time_limit_seconds = models.IntegerField(default=60 * 45)
     started_at = models.DateTimeField(auto_now_add=True)
 
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="in_progress")
@@ -160,6 +160,11 @@ class Player(models.Model):
     factory_space = models.IntegerField(default=150)
 
     status = models.CharField(default="still_playing", null=True,blank=True)
+
+    game_outcome = models.CharField(max_length=100, default="None", null=True,blank=True)
+    chose_to_continue = models.BooleanField(default=False)
+    turn_won_number = models.IntegerField(default=0)
+
     lost_reason = models.CharField(default="None", null=True, blank=True)
 
     is_active = models.BooleanField(default=True)

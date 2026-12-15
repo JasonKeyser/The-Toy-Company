@@ -4,7 +4,7 @@
 
 <div class="d-flex flex-column justify-content-center align-items-center" style="min-height: 70vh;">
 
-  {% if player.status == "won" %}
+  {% if player.game_outcome == "won" %}
     <div class="alert alert-success text-center py-4 w-100">
       <h1 class="display-4">
         {{ player.company_name }} won
@@ -45,52 +45,57 @@
       document.getElementById('beach-house-img').src = randomUrl;
     </script>
 
-  {% elif player.mode == "challenge" and run.status == "in_progress" %}
-    <div class="alert alert-warning text-center py-4 w-100">
-      <h1 class="display-4">Life Lost</h1>
-      <p class="lead">{{ player.company_name }} {{ player.lost_reason }}.</p>
-      <p>You have {{ run.lives_remaining }} of {{ run.lives_total }} lives left. The clock keeps running!</p>
+
+    <!-- Game Stats -->
+  <div class="card bg-secondary text-light text-center mb-4" style="max-width: 400px;">
+    <div class="card-body">
+      <h5 class="card-title">Game Stats</h5>
+      <p class="card-text"><strong>Won on Turn:</strong> {{ player.turn_number }}</p>
+      <p class="card-text"><strong>Final Networth:</strong> {{ player.total_equity|accounting }}</p>
     </div>
+  </div>
+
+
+    {% if player.turn_number <= player.difficulty.max_turns %}
+      <br>
+      <form method="post" action="{% url 'game-over' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-warning btn-lg">Continue Game</button>
+      </form>
+      <p>Play out the remaining turns and see how high you can grow your networth</p>
+    {% endif %}
 
   {% else %}
     <div class="alert alert-danger text-center py-4 w-100">
-      <h1 class="display-4">
-        {% if player.mode == "challenge" %}Challenge Failed{% else %}Game Over{% endif %}
-      </h1>
+      <h1 class="display-4"> {% if player.mode == "challenge" %}Challenge Failed{% else %}Game Over{% endif %}</h1>
       <p class="lead">
         {% if player.mode == "challenge" and run.status == "lost_timeout" %}
           {{ player.company_name }} ran out of time.
         {% elif player.mode == "challenge" %}
-          {{ player.company_name }} {{ player.lost_reason }}.
+          {{ player.company_name }} {{ player.lost_reason }} on turn {{ player.turn_number }}
         {% else %}
-          {{ player.company_name }} {{ player.lost_reason }}
+          {{ player.company_name }} {{ player.lost_reason }} on turn {{ player.turn_number }}
         {% endif %}
+
+
       </p>
     </div>
   {% endif %}
 
-  <!-- Game Stats -->
-  <div class="card bg-secondary text-light text-center mb-4" style="max-width: 400px;">
-    <div class="card-body">
-      <h5 class="card-title">Game Stats</h5>
-      <p class="card-text"><strong>Turns:</strong> {{ player.turn_number }}</p>
-      <p class="card-text"><strong>Total Cash:</strong> {{ player.cash|accounting }}</p>
-    </div>
-  </div>
 
-  {% if player.mode == "challenge" and run.status == "in_progress" %}
-    <form method="post" action="{% url 'challenge-continue' run.id %}">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-warning btn-lg">Continue Challenge ({{ run.lives_remaining }} lives left)</button>
-    </form>
-  {% else %}
     <a href="{% url 'game-begin' %}" class="btn btn-warning btn-lg">Play Again</a>
 
-  {% endif %}
 
   {% if player.mode == "challenge" %}
     <br>
     <a href="{% url 'game-leaderboard' %}" class="btn btn-warning btn-lg">See Leaderboard</a>
+
+
+  {% else %}
+
+    <br>
+    <a href="{% url 'game-history' %}" class="btn btn-warning btn-lg">See Stats</a>
+
   {% endif %}
 
 

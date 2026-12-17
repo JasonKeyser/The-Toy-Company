@@ -117,7 +117,7 @@
       </div>
     </div>
   </form>
-</div
+</div>
 
 <div>
   {% for player in filter.qs %}
@@ -132,8 +132,14 @@
           {% endif %}
         </div>
         <div class="text-muted small mb-2">
-          {{ player.created_date|date:"M j, Y" }} &middot; {{ player.get_mode_display }} &middot; {{ player.difficulty }} &middot; Turn {{ player.turn_number }}
-          {% if player.status == "lost" %} &middot; {{ player.lost_reason }}{% endif %}
+          {{ player.created_date|date:"M j, Y" }} &middot; {{ player.get_mode_display }} &middot; {{ player.difficulty }}
+          {% if player.status == "lost" or player.game_outcome == "lost" %}
+            &middot; Turn {{ player.turn_number }} &middot; {{ player.lost_reason }}
+
+          {% elif player.status == "won" or player.game_outcome == "won" %}
+            &middot; Turn Won: {{ player.turn_won_number }} &middot; Final Equity: {{ player.total_equity|accounting }}
+          {% endif %}
+
         </div>
         <a href="{% url 'financial-history' player.pk %}" class="btn btn-outline-primary btn-sm">
           See Financial History &rarr;

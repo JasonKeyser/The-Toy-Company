@@ -1,5 +1,5 @@
 import django_filters
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Max
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.models import User
 from .models import Post, Toy, Player, Turn, ToyProductionOutcome, Difficulty, Game, AdvertisingProfile, \
@@ -681,6 +681,8 @@ def game_leaderboard(request):
 
     users = User.objects.filter(is_active=True).exclude(profile__is_guest=True).annotate( total_wins = Count( 'player', filter=Q(player__status="won") & Q(player__mode="challenge") &  Q(player__created_date__gte=datetime.now(timezone.utc) - timedelta( days= int(selected_days) ) ) ) ).order_by("-total_wins")
     users = users.filter( total_wins__gt=0 )
+
+    users = users.annotate( max_equity = Max('player__total_equity') )
 
 
 

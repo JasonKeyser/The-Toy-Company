@@ -30,7 +30,7 @@ def check_player_status(player):
 
         if player.total_equity >= player.difficulty.winning_networth:
             player.game_outcome = "won"
-            player.turn_won_number = player.turn_numbe
+            player.turn_won_number = player.turn_number
 
         if player.game_outcome != "won":
             mark_player_lost(player, "lost on turns")

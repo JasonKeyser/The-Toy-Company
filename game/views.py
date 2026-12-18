@@ -1,5 +1,5 @@
 import django_filters
-from django.db.models import Count, Q, Max
+from django.db.models import Count, Q, Max, F, FloatField
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.models import User
 from .models import Post, Toy, Player, Turn, ToyProductionOutcome, Difficulty, Game, AdvertisingProfile, \
@@ -28,7 +28,7 @@ import json
 from .icons import get_toy_color, get_toy_icon
 from .filters import PlayerFilter, LeaderboardFilter, TopPlayerFilter
 from datetime import datetime, timezone, timedelta
-
+from django.db.models.functions import Round, Cast
 
 class PostListView(ListView):
     model = Post
@@ -651,8 +651,8 @@ def game_history(request):
     f = PlayerFilter(request.GET, queryset=players)
 
     total_games = f.qs.count()
-    total_wins = f.qs.filter(status="won").count()
-    win_percentage = round( total_wins / total_games, 0) if total_games else 0
+    total_wins = f.qs.filter(game_outcome="won").count()
+    win_percentage = round( total_wins / total_games, 2) if total_games else 0
 
 
     context = {"user": user,
@@ -679,8 +679,18 @@ def game_leaderboard(request):
     if timeframe_form.is_valid() and timeframe_form.cleaned_data.get('days'):
         selected_days = timeframe_form.cleaned_data['days']
 
-    users = User.objects.filter(is_active=True).exclude(profile__is_guest=True).annotate( total_wins = Count( 'player', filter=Q(player__status="won") & Q(player__mode="challenge") &  Q(player__created_date__gte=datetime.now(timezone.utc) - timedelta( days= int(selected_days) ) ) ) ).order_by("-total_wins")
+    users = User.objects.filter(is_active=True).exclude(profile__is_guest=True).annotate( total_wins = Count( 'player', filter=Q(player__game_outcome="won") & Q(player__mode="challenge") &  Q(player__created_date__gte=datetime.now(timezone.utc) - timedelta( days= int(selected_days) ) ) ) ).order_by("-total_wins")
     users = users.filter( total_wins__gt=0 )
+
+    users = users.annotate(
+        total_games = Count("player", filter=~Q(player__status="still_playing") & Q(player__mode="challenge") & Q(player__created_date__gte=datetime.now(timezone.utc) - timedelta( days= int(selected_days) ) ) )
+    )
+
+    users = users.annotate( win_percentage=
+    Round(
+        Cast(F("total_wins"), FloatField()) /
+        Cast(F("total_games"), FloatField()), 2 )
+    )
 
     users = users.annotate( max_equity = Max('player__total_equity') )
 
@@ -690,7 +700,7 @@ def game_leaderboard(request):
                "game_filter": f,
                "users": users,
                'selected_days': selected_days,
-               'timeframe_form': timeframe_form
+               'timeframe_form': timeframe_form,
                }
 
     return render(request, "game/game_leaderboard.html", context=context)

@@ -66,7 +66,7 @@
     <div class="card mb-3">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start">
-          <h5 class="card-title mb-1">#{{ forloop.counter }} {{ usr }} Total Wins: {{ usr.total_wins }} Highest Equity: {{ usr.max_equity|accounting }} </h5>
+          <h5 class="card-title mb-1">#{{ forloop.counter }} {{ usr }} Total Wins: {{ usr.total_wins }} Highest Equity: {{ usr.max_equity|accounting }} Winning Percentage: {{ usr.win_percentage|percentage }} Total games: {{ usr.total_games}}</h5>
         </div>
       </div>
     </div>

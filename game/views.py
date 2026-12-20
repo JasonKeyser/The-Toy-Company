@@ -22,7 +22,8 @@ class PostListView(ListView):
 
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from .forms import UnitsManufacturedForm, BaseUnitsFormSet, FactoryExpansionForm, AdvertisementCampaignForm, \
-    InsuranceCoverageTakenForm, BaseCoverageFormSet, EquipmentForm, LoanForm, RnDSpendForm, TimeframeForm
+    InsuranceCoverageTakenForm, BaseCoverageFormSet, EquipmentForm, LoanForm, RnDSpendForm, TimeframeForm, \
+    TopPlayersFilterForm
 from django.forms import formset_factory
 import json
 from .icons import get_toy_color, get_toy_icon
@@ -679,6 +680,11 @@ def game_leaderboard(request):
     if timeframe_form.is_valid() and timeframe_form.cleaned_data.get('days'):
         selected_days = timeframe_form.cleaned_data['days']
 
+    topplayersfilter_form = TopPlayersFilterForm(request.GET or None)
+    selected_player_filter = "total_wins"
+    if topplayersfilter_form.is_valid() and topplayersfilter_form.cleaned_data.get('top_player_filter'):
+        selected_player_filter = topplayersfilter_form.cleaned_data['top_player_filter']
+
     users = User.objects.filter(is_active=True).exclude(profile__is_guest=True).annotate( total_wins = Count( 'player', filter=Q(player__game_outcome="won") & Q(player__mode="challenge") &  Q(player__created_date__gte=datetime.now(timezone.utc) - timedelta( days= int(selected_days) ) ) ) ).order_by("-total_wins")
     users = users.filter( total_wins__gt=0 )
 
@@ -694,6 +700,7 @@ def game_leaderboard(request):
 
     users = users.annotate( max_equity = Max('player__total_equity') )
 
+    users = users.order_by("-" + selected_player_filter)
 
 
     context = {"user": user,
@@ -701,6 +708,8 @@ def game_leaderboard(request):
                "users": users,
                'selected_days': selected_days,
                'timeframe_form': timeframe_form,
+               'topplayers_form': topplayersfilter_form,
+               'selected_filter': selected_player_filter,
                }
 
     return render(request, "game/game_leaderboard.html", context=context)

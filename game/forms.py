@@ -178,3 +178,19 @@ class TimeframeForm(forms.Form):
         required=False,
         widget=forms.Select(attrs={'onchange': 'this.form.submit();', 'class': 'form-select border-0 border-bottom border-primary text-primary p-0 d-inline fw-bold'})
     )
+
+
+class TopPlayersFilterForm(forms.Form):
+    FILTER_CHOICES = [
+        ('total_wins', 'Total Wins'),
+        ('max_equity', 'Highest Equity'),
+        ('win_percentage', 'Winning Percentage'),
+    ]
+
+    # We use a ChoiceField rendered as a Select dropdown menu
+    top_player_filter = forms.ChoiceField(
+        choices=FILTER_CHOICES,
+        initial='win_percentage',
+        required=False,
+        widget=forms.Select(attrs={'onchange': 'this.form.submit();', 'class': 'form-select border-0 border-bottom border-primary text-primary p-0 d-inline fw-bold'})
+    )

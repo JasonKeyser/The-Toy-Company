@@ -30,6 +30,7 @@ from .icons import get_toy_color, get_toy_icon
 from .filters import PlayerFilter, LeaderboardFilter, TopPlayerFilter
 from datetime import datetime, timezone, timedelta
 from django.db.models.functions import Round, Cast
+import random
 
 class PostListView(ListView):
     model = Post
@@ -120,13 +121,24 @@ def _start_new_playthrough(user, difficulty_obj, company_name, mode, challenge_r
         challenge_run=challenge_run,
     )
 
+
+    possibilities = ["A", "B", "C", "D"]
+    if str(difficulty_obj) == 'Hard':
+        game_choice = possibilities[ random.randint(0,3) ]
+
+
+    else:
+        game_choice = "A"
+
+    print('Game  ' + game_choice)
+
     toy_basket = Toy_Basket.objects.create()
-    for toy in toy_settings:
+    for toy in toy_settings[game_choice]:
         Toy.objects.create(
             name=toy["name"],
             price_per_unit=toy["Price"],
             cost_per_unit=toy["Cost"],
-            demand_distribution_json=toy["distribution"],
+            demand_distribution_json=toy['distribution'],
             toy_basket=toy_basket,
             enabled=toy["default"],
             default_toy=toy["default"],
@@ -278,7 +290,7 @@ def game(request):
     rolled_rate = player.next_offered_rate
     loan_offer = {
         "interest_rate": rolled_rate,
-        "loan_length": 7,
+        "loan_length": 10,
         "credit_score": credit_score,
         "credit_rating": credit_rating,
         "max_credit": max_credit,

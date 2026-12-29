@@ -155,7 +155,7 @@ class Player(models.Model):
     age = models.IntegerField(default=20)
     turn_number = models.IntegerField(default=1)
 
-    cash = models.DecimalField(max_digits=12, decimal_places=0, default=0)
+    cash = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     total_equity = models.DecimalField(max_digits=12, decimal_places=0, default=0)
     factory_space = models.IntegerField(default=150)
 

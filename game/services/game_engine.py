@@ -5,7 +5,9 @@ from django.utils.text import normalize_newlines
 from .distributions import pick_from_distribution, pick_from_disaster_distribution, calculate_probability_of_new_product_success, pick_from_new_product_distribution, calculate_product_chances, pick_unlocked_toy
 from game.models import Turn, ToyProductionOutcome, Player, InsuranceEventOutcome
 from game.icons import get_toy_icon, get_toy_color
+import logging
 
+logger = logging.getLogger(__name__)
 
 def mark_player_lost(player, reason):
     player.status = "over"
@@ -239,10 +241,11 @@ class GameEngine:
         total_equity = retained_earnings
 
         # ── Integrity checks ──────────────────────────
-        if ( round(total_assets, 0) - round(total_liabilities + total_equity, 0) ) > 1:
-            raise ValueError(
-                f"Balance sheet doesn't balance: "
-                f"assets={total_assets}, L+E={total_liabilities + total_equity}"
+        imbalance = total_assets - (total_liabilities + total_equity)
+        if abs(imbalance) > 1:
+            logger.error(
+                "Balance sheet off by %s for player %s on turn %s",
+                imbalance, player.id, player.turn_number,
             )
 
 

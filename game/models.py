@@ -367,15 +367,17 @@ class PlayerLoan(models.Model):
 
     def compute_annual_payment(self):
         r = self.annual_interest_rate
-        n = self.loan_length
-        P = self.principal
+        years_elapsed = self.player.turn_number - self.taken_on_turn
+        n = self.loan_length - years_elapsed
+        P = self.outstanding_balance
         return P * r * (1 + r) ** n / ((1 + r) ** n - 1)
 
     def interest_due(self):
         return round(self.outstanding_balance * self.annual_interest_rate, 2)
 
     def principal_due(self):
-        return self.annual_payment - self.interest_due()
+        annual_payment = self.compute_annual_payment()
+        return annual_payment - self.interest_due()
 
 
 

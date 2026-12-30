@@ -22,7 +22,7 @@ class PostListView(ListView):
 
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from .forms import UnitsManufacturedForm, BaseUnitsFormSet, FactoryExpansionForm, AdvertisementCampaignForm, \
-    InsuranceCoverageTakenForm, BaseCoverageFormSet, EquipmentForm, LoanForm, RnDSpendForm, TimeframeForm, \
+    InsuranceCoverageTakenForm, BaseCoverageFormSet, EquipmentForm, LoanForm, AdditionalPrincipalForm, RnDSpendForm, TimeframeForm, \
     TopPlayersFilterForm
 from django.forms import formset_factory
 import json
@@ -130,7 +130,6 @@ def _start_new_playthrough(user, difficulty_obj, company_name, mode, challenge_r
     else:
         game_choice = "A"
 
-    print('Game  ' + game_choice)
 
     toy_basket = Toy_Basket.objects.create()
     for toy in toy_settings[game_choice]:
@@ -349,11 +348,12 @@ def game(request):
         inv_expansion_form = FactoryExpansionForm(request.POST)
         rnd_form = RnDSpendForm(request.POST)
         loan_form = LoanForm(request.POST)
+        additional_principal_form = AdditionalPrincipalForm(request.POST)
         ad_form = AdvertisementCampaignForm(request.POST, difficulty=player.difficulty)
         equipment_form = EquipmentForm(request.POST, equipment_bought=player.equipment_bought)
 
         if toyformset.is_valid() and inv_expansion_form.is_valid() and ad_form.is_valid() and coverageformset.is_valid() and equipment_form.is_valid()\
-                and loan_form.is_valid() and rnd_form.is_valid():
+                and loan_form.is_valid() and rnd_form.is_valid() and additional_principal_form.is_valid():
 
             difficulty = player.difficulty
 
@@ -414,8 +414,11 @@ def game(request):
 
             if difficulty.financing_enabled:
                 borrowed_amount = loan_form.cleaned_data.get("borrowed_amount", 0)
+                additional_principal_paid = additional_principal_form.cleaned_data.get("additional_principal", 0)
+                print(f"additional Principal Paid: {additional_principal_paid}")
             else:
                 borrowed_amount = 0
+                additional_principal_paid = 0
 
             if borrowed_amount > 0 and loan_offer["eligible"] and borrowed_amount > loan_offer["max_credit"]:
                 error_notifications.append(
@@ -424,10 +427,13 @@ def game(request):
                 # fall through to return render() at the bottom
             else:
                 # ... proceed with existing spend check and game engine logic
+
+
                 rent = player.difficulty.rent_cost
                 cogs = toy_cost
                 opex = rent + ad_cost + premium_cost + rnd_spend
                 capex = expansion_cost + equipment_cost
+
 
                 total_proposed_spend = cogs + opex + capex
                 if total_proposed_spend > (player.cash + borrowed_amount):
@@ -466,7 +472,7 @@ def game(request):
                     }
 
                     engine = GameEngine()
-                    turn = engine.process_turn(player, toy_production_choices, toy_basket, insurance_coverage_choices, ad_cost, rnd_spend, capex_choices, cost_savings_coefficient, borrowed_amount, show_tutorial)
+                    turn = engine.process_turn(player, toy_production_choices, toy_basket, insurance_coverage_choices, ad_cost, rnd_spend, capex_choices, cost_savings_coefficient, borrowed_amount, additional_principal_paid, show_tutorial)
                     return render(request, "game/dice_roll.html", {"turn": turn})
 
     elif request.method == "GET":
@@ -525,6 +531,7 @@ def game(request):
     inv_expansion_form = FactoryExpansionForm()
     rnd_form = RnDSpendForm()
     loan_form = LoanForm()
+    additional_principal_form = AdditionalPrincipalForm()
     ad_form = AdvertisementCampaignForm(difficulty=player.difficulty)
     equipment_form = EquipmentForm(equipment_bought=player.equipment_bought)
 
@@ -605,6 +612,7 @@ def game(request):
             "loan_form": loan_form,
             "outstanding_loan": outstanding_loan,
             "outstanding_loan_details": outstanding_loan_details,
+            "additional_principal_form": additional_principal_form,
             "ad_form": ad_form,
             "available_ad_profiles": available_ad_profiles,
             "current_boost": round(current_boost * 100),

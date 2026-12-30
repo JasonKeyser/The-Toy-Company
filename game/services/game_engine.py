@@ -65,7 +65,7 @@ def get_total_boost(player, current_turn):
 
 class GameEngine:
     @transaction.atomic
-    def process_turn(self, player, toy_production_choices, toy_basket, insurance_choices, ad_cost, rnd_spend, capex_choices, cost_savings_coefficient, borrowed_amount, show_tutorial):
+    def process_turn(self, player, toy_production_choices, toy_basket, insurance_choices, ad_cost, rnd_spend, capex_choices, cost_savings_coefficient, borrowed_amount,additional_principal_paid,  show_tutorial):
 
         total_revenue = Decimal("0.00")
         total_cogs = Decimal("0.00")
@@ -180,8 +180,8 @@ class GameEngine:
         principal_payment = 0
         for loan in active_loans:
             interest_expense += loan.interest_due()
-            principal_payment += loan.principal_due()
-            loan.outstanding_balance = round(loan.outstanding_balance - loan.principal_due(), 2)
+            principal_payment += (loan.principal_due() + additional_principal_paid)
+            loan.outstanding_balance = round(loan.outstanding_balance - principal_payment, 2)
             if abs(loan.outstanding_balance) < 1:
                 loan.is_paid_off = True
             loan.save()

@@ -1155,6 +1155,15 @@
                     <th>Total Payment Due</th>
                     <th>Loan Tenure</th>
                     <th>Years Remaining</th>
+                    <th>
+                      Additional Payment
+                      <div class="ad-tooltip-wrap">
+                      <span class="qmark">?</span>
+                      <div class="tooltip-box">
+                        Additional payments go towards the principal of your loan, reducing your balance & interest payment in future turns.
+                      </div>
+              </div>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1167,6 +1176,7 @@
                     <td>{{ outstanding_loan_details.total_payment_due|accounting }}</td>
                     <td>{{ outstanding_loan.loan_length }}</td>
                     <td>{{ outstanding_loan_details.years_remaining }}</td>
+                    <td>{{ additional_principal_form.additional_principal }}</td>
                   </tr>
                 </tbody>
               </table>

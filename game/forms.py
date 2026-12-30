@@ -94,7 +94,22 @@ class LoanForm(forms.Form):
         return borrowed
 
 
+class AdditionalPrincipalForm(forms.Form):
+    additional_principal = forms.IntegerField(
+        min_value=0,
+        required=False,
+        initial=0,
+        label="Additional Principal",
+        widget=forms.NumberInput(attrs={
+            "class": "form-control",
+            "placeholder": "0"
+        })
+    )
 
+    def clean_additional_principal(self):
+        additional_principal_paid = self.cleaned_data.get("additional_principal") or 0
+
+        return additional_principal_paid
 
 class InsuranceCoverageTakenForm(forms.Form):
     # Your form fields go here

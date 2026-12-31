@@ -6,6 +6,7 @@ from .distributions import pick_from_distribution, pick_from_disaster_distributi
 from game.models import Turn, ToyProductionOutcome, Player, InsuranceEventOutcome
 from game.icons import get_toy_icon, get_toy_color
 import logging
+import random
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +62,37 @@ def get_total_boost(player, current_turn):
     total = sum(c.boost_for_turn(current_turn) for c in active)
     return total
 
+def roll_filter_dice(toy):
+    weights = toy.demand_distribution_json
+    steps = len(weights)
 
+    filtered_squares = []
+
+    roll_1 = random.randint(0, steps - 1)
+    filtered_squares.append(roll_1)
+
+    roll_2 = random.randint(0, steps - 1)
+
+    while roll_2 in filtered_squares:
+        roll_2 = random.randint(0, steps - 1)
+
+    filtered_squares.append(roll_2)
+
+    roll_3 = random.randint(0, steps - 1)
+
+    while roll_3 in filtered_squares:
+        roll_3 = random.randint(0, steps - 1)
+
+    filtered_squares.append(roll_3)
+
+    roll_4 = random.randint(0, steps - 1)
+
+    while roll_4 in filtered_squares:
+        roll_4 = random.randint(0, steps - 1)
+
+    filtered_squares.append(roll_4)
+
+    return filtered_squares
 
 class GameEngine:
     @transaction.atomic
@@ -77,12 +108,30 @@ class GameEngine:
             turn_number=player.turn_number
         )
 
+        # creating filter set for next turn
+        blacked_squares = {}
+        all_toys = toy_basket.toys.all()
+        for toy in all_toys:
+            filtered_squares = roll_filter_dice(toy)
+            blacked_squares[toy.name] = filtered_squares
+            turn.toy_square_filters_json = blacked_squares
+
+
+        if last_turn:
+            filter_of_squares = last_turn.toy_square_filters_json
+
+        else:
+            # default of no filters for turn 1
+            filter_of_squares = {'Kite': [], 'Yo-Yo': [], 'Bike': [], 'Racecar': [], 'Doll': [], 'TeddyBear': []}
+
+        # SOMETHING NEEDED HERE TO GATE WHETHER TO INCLUDE ZERO, 2, OR 4 FILTERS
+
 
         # 2️⃣ Process each toy
         for toy, units_manufactured in toy_production_choices.items():
 
             boost = get_total_boost(player, player.turn_number)
-            roll, fraction = pick_from_distribution(toy)
+            roll, fraction = pick_from_distribution(toy, filter_of_squares[toy.name])
             boosted_fraction = min(1.0, fraction * (1 + boost))
 
             units_sold = int( round( units_manufactured * boosted_fraction, 0) )

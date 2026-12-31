@@ -167,7 +167,7 @@ toy_settings = {
 
 
 
-def pick_from_distribution(toy):
+def pick_from_distribution(toy, filtered_squares):
     """
     Picks a demand percentage based on index position.
     Assumes distribution is a list of probabilities.
@@ -181,6 +181,9 @@ def pick_from_distribution(toy):
     steps = len(weights)
 
     roll_index = random.randint(0, steps - 1)
+
+    while roll_index in filtered_squares:
+        roll_index = random.randint(0, steps - 1)
 
     demand_fraction = weights[roll_index]
 

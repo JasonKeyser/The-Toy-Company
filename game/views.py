@@ -202,6 +202,8 @@ def challenge_continue(request, run_id):
 
 
 
+
+
 CREDIT_RATING_TIERS = {
     0: ("B", 75),
     1: ("BB", 100),
@@ -231,7 +233,6 @@ def game(request):
             all_enabled = False
 
     toys = toy_basket.toys.filter(enabled=True)
-
 
     UnitsFormSet = formset_factory(
         UnitsManufacturedForm,
@@ -297,6 +298,7 @@ def game(request):
         "min_yrs_met": min_yrs_met,
         "current_loan_outstanding": current_loan_outstanding,
     }
+
 
 
     # Edge case: the player cannot afford rent even with zero production/capex/ads/
@@ -390,6 +392,7 @@ def game(request):
                 toy_cost += toy.adjusted_cost(player.cost_savings_coefficient) * units
                 toy_production_choices[toy] = units
 
+
             insurance_coverage_choices = {}
             premium_cost = 0
 
@@ -415,7 +418,6 @@ def game(request):
             if difficulty.financing_enabled:
                 borrowed_amount = loan_form.cleaned_data.get("borrowed_amount", 0)
                 additional_principal_paid = additional_principal_form.cleaned_data.get("additional_principal", 0)
-                print(f"additional Principal Paid: {additional_principal_paid}")
             else:
                 borrowed_amount = 0
                 additional_principal_paid = 0
@@ -815,17 +817,46 @@ def demand_distribution_view(request):
     if not game:
         return redirect("game-begin")
 
+
+    player = game.player
+    turns = Turn.objects.filter(player=player).order_by("turn_number")
+    turn = turns.last()
+
+    if turn:
+        print(turn.turn_number)
+        toy_square_filters = turn.toy_square_filters_json
+
+
     toy_basket = Toy_Basket.objects.filter(game=game).first()
     toys = toy_basket.toys.all()
     toy_distributions = []
     for toy in toys:
         # Use the toy's stored distribution
         dist = toy.demand_distribution_json
+        if turn:
+            blacked_squares = toy_square_filters[toy.name]
+
+        else:
+            blacked_squares = []
         # Convert to percentages for display
-        percentages = [p*100 for p in dist]
+        # percentages = [p*100 for p in dist]
+
+        percentages = []
+        filtered = []
+        for index, p in enumerate(dist):
+            percentages.append(p*100)
+            if index in blacked_squares:
+                filtered.append(True)
+            else:
+                filtered.append(False)
+
+        filters_and_percentages = zip(filtered, percentages)
+
+
+
         toy_distributions.append({
             "toy": toy,
-            "percentages": percentages
+            "filters_and_percentages": filters_and_percentages,
         })
 
     percentage_range = range(1, len(dist) + 1)

@@ -7,7 +7,8 @@
 
 <table class="table table-bordered text-center">
     <div class="table-header">
-        <p class="text-muted">Table shows the percentage of manufactured toys sold based on a roll of the 20-sided-dice. Gray toys can be unlocked by investing in R&D.</p>
+        <p class="text-muted">Table shows the percentage of manufactured toys sold based on a roll of the 20-sided-dice.
+            Gray toys can be unlocked by investing in R&D. Black squares represent filtered out based on market research</p>
     </div>
     <thead class="table-dark">
         <tr>
@@ -25,8 +26,16 @@
             <tr class="table-dark">
         {% endif %}
             <td>{{ item.toy.name }}</td>
-            {% for prob in item.percentages %}
-                <td>{{ prob|floatformat:0 }}%</td>
+            {% for filter, prob in item.filters_and_percentages %}
+            {% if filter == True %}
+                <td class="table-dark">
+                    {{ prob|floatformat:0 }}%
+                </td>
+            {% else %}
+                <td class="table-hover">
+                    {{ prob|floatformat:0 }}%
+                </td>
+            {% endif %}
             {% endfor %}
         </tr>
         {% endfor %}
